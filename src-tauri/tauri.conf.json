@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "com.stepo.notes",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "FORCE_COLOR=1 pnpm dev < /dev/null 2>&1 | cat",
     "devUrl": "http://localhost:1420",
     "beforeBuildCommand": "pnpm build",
     "frontendDist": "../build"
