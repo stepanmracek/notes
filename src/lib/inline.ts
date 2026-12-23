@@ -1,13 +1,14 @@
-// Inline markdown (emphasis, code, links, …) rendered to plain DOM, for widgets
+// Inline markdown (emphasis, code, links, math, …) rendered to plain DOM, for widgets
 // that replace markdown source: tables and the table of contents.
 
 import type { syntaxTree } from "@codemirror/language";
 import type { EditorState } from "@codemirror/state";
+import { renderMath } from "./math";
 
 /** A lezer syntax node (avoids a direct @lezer/common dependency). */
 export type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolveInner"]>;
 
-export type Inline = string | { tag: string; cls?: string; children: Inline[] };
+export type Inline = string | { tag: string; cls?: string; children: Inline[]; tex?: string };
 
 const SKIP = new Set([
   "EmphasisMark",
@@ -45,6 +46,10 @@ export function inline(state: EditorState, node: SyntaxNode, from: number, to: n
       continue;
     }
     if (SKIP.has(c.name)) continue;
+    if (c.name === "InlineMath") {
+      out.push({ tag: "span", cls: "cm-math", children: [], tex: state.doc.sliceString(c.from + 1, c.to - 1) });
+      continue;
+    }
     if (c.name === "Escape") {
       out.push(state.doc.sliceString(c.from + 1, c.to));
       continue;
@@ -63,7 +68,8 @@ export function inlineDOM(items: Inline[], parent: HTMLElement) {
     else {
       const el = document.createElement(it.tag);
       if (it.cls) el.className = it.cls;
-      inlineDOM(it.children, el);
+      if (it.tex !== undefined) renderMath(el, it.tex, false);
+      else inlineDOM(it.children, el);
       parent.append(el);
     }
   }

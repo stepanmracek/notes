@@ -38,6 +38,10 @@ When its last child is deleted or moved away, it turns back into `Name.md`.
   cursor into it) to edit its code.
 - Tables (GFM `| a | b |` syntax, with `:--:` alignment) are rendered as tables.
   Click a cell to edit the table's source at that cell.
+- Math in TeX is rendered with KaTeX: `$e^{i\pi} + 1 = 0$` inline, and `$$ … $$`
+  blocks (on one line, or with `$$` lines around the formula) as display math.
+  Write `\$` for a literal dollar; `$5 and $10` is left alone. Click a formula
+  (or move the cursor onto it) to edit it.
 - A line with just `[TOC]` shows a table of contents of the note's headings.
   Click a heading to jump to it.
 
@@ -74,6 +78,7 @@ to the top level. Click the folder name at the top to open a different folder.
 - `src-tauri/src/lib.rs`: Tauri commands, config (last folder), file watcher
 - `src/lib/livePreview.ts`: the live-preview rendering in the editor
 - `src/lib/images.ts`, `src/lib/mermaid.ts`, `src/lib/tables.ts`,
-  `src/lib/toc.ts`: images (display, paste, drop), diagrams, tables and `[TOC]`
+  `src/lib/toc.ts`, `src/lib/math.ts`: images (display, paste, drop), diagrams,
+  tables, `[TOC]` and math (`src/lib/mathSyntax.ts` parses `$…$` / `$$…$$`)
 - `src/lib/search.ts`, `src/lib/Search.svelte`: full-text search (matching, results)
 - `src/routes/+page.svelte`: app state, autosave, tree actions

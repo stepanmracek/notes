@@ -1,5 +1,6 @@
 // Obsidian-style live preview: markdown syntax is hidden on lines the cursor
-// is not on, task markers become clickable checkboxes, bullets become dots.
+// is not on, task markers become clickable checkboxes, bullets become dots,
+// inline $math$ is rendered.
 
 import { syntaxTree } from "@codemirror/language";
 import type { Range } from "@codemirror/state";
@@ -12,6 +13,7 @@ import {
   WidgetType,
 } from "@codemirror/view";
 import { ImageWidget, imageBase, isExternal, resolveImage } from "./images";
+import { MathWidget } from "./math";
 
 class CheckboxWidget extends WidgetType {
   constructor(readonly checked: boolean) {
@@ -218,6 +220,14 @@ function build(view: EditorView): DecorationSet {
             // While editing the line, keep the markdown and show the image after it.
             if (isActive(node.from)) out.push(Decoration.widget({ widget, side: 1 }).range(node.to));
             else out.push(Decoration.replace({ widget }).range(node.from, node.to));
+            return false;
+          }
+
+          case "InlineMath": {
+            const tex = doc.sliceString(node.from + 1, node.to - 1);
+            if (isActive(node.from) || isActive(node.to))
+              out.push(Decoration.mark({ class: "cm-math-src" }).range(node.from, node.to));
+            else out.push(Decoration.replace({ widget: new MathWidget(tex, false) }).range(node.from, node.to));
             return false;
           }
 

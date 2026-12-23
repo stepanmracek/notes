@@ -12,6 +12,9 @@
   import { mermaidDiagrams } from "./mermaid";
   import { markdownTables } from "./tables";
   import { tableOfContents } from "./toc";
+  import { mathBlocks } from "./math";
+  import { mathSyntax } from "./mathSyntax";
+  import { blockNavigation } from "./blockNav";
   import { searchHighlight, setCurrentMatch, setSearchTerms } from "./searchHighlight";
 
   let { onchange, onimage }: { onchange: (text: string) => void; onimage: SaveImage } = $props();
@@ -33,13 +36,15 @@
         indentUnit.of("    "),
         EditorState.tabSize.of(4),
         EditorView.lineWrapping,
-        markdown({ base: markdownLanguage, codeLanguages: languages, addKeymap: true }),
+        markdown({ base: markdownLanguage, codeLanguages: languages, addKeymap: true, extensions: [mathSyntax] }),
         syntaxHighlighting(highlightStyle),
         baseConf.of(base ? imageBase.of(base) : []),
         livePreview,
         mermaidDiagrams,
         markdownTables,
         tableOfContents,
+        mathBlocks,
+        blockNavigation,
         searchHighlight,
         imageInput((data, name) => onimage(data, name)),
         editorTheme,

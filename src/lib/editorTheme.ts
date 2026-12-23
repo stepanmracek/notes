@@ -184,6 +184,25 @@ export const editorTheme = EditorView.theme({
   ".cm-toc-link": { color: "var(--accent)", cursor: "pointer" },
   ".cm-toc-link:hover": { textDecoration: "underline", textUnderlineOffset: "2px" },
 
+  // math
+  ".cm-math": { cursor: "pointer" },
+  ".cm-math-block": {
+    display: "block",
+    textAlign: "center",
+    overflowX: "auto",
+    overflowY: "hidden",
+    padding: "0.35em 0",
+    borderRadius: "6px",
+  },
+  ".cm-math-block:hover, .cm-content .cm-math:hover": { background: "var(--hover)" },
+  ".cm-math .katex-display": { margin: "0" },
+  ".cm-math-src": {
+    fontFamily: "var(--mono)",
+    fontVariantLigatures: "none",
+    fontSize: "0.88em",
+    color: "var(--c-function)",
+  },
+
   // search matches
   ".cm-search-hit": {
     background: "var(--search-hit)",
