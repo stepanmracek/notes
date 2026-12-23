@@ -156,14 +156,15 @@
     else showError(`No note at ${target}`);
   }
 
-  function closeNote() {
+  /** `persist`: remember that no note is open (not when just switching folders). */
+  function closeNote(persist = true) {
     discardPending();
     currentId = null;
     ctx.selected = null;
     currentText = savedText = "";
     noteDir = null;
     editor?.load("", null);
-    persistUi();
+    if (persist) persistUi();
   }
 
   async function reloadTree() {
@@ -218,7 +219,9 @@
     workspace = ws;
     allNotes = null;
     query = "";
-    closeNote();
+    // Don't persist here: that would overwrite the last note and expanded
+    // folders saved for this folder before they are read back below.
+    closeNote(false);
     ctx.expanded.clear();
     try {
       for (const e of JSON.parse(localStorage.getItem(key("expanded")) ?? "[]")) ctx.expanded.add(e);
