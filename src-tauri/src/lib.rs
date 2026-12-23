@@ -169,6 +169,7 @@ fn delete_note(state: State<Shared>, id: String) -> Res<()> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .manage::<Shared>(Mutex::new(AppState::default()))
         .setup(|app| {
             let handle = app.handle().clone();

@@ -215,6 +215,7 @@ export const editorTheme = EditorView.theme({
 
   // links and rules
   ".cm-link-text": { color: "var(--accent)", textDecoration: "underline", textUnderlineOffset: "2px" },
+  "&.cm-mod-held .cm-link-text, &.cm-mod-held .cm-url": { cursor: "pointer" },
   ".cm-hr": {
     display: "inline-block",
     width: "100%",

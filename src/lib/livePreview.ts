@@ -202,7 +202,14 @@ function build(view: EditorView): DecorationSet {
             if (marks.length < 2) return;
             // [text](url "title") -> hide everything but `text`
             out.push(hide.range(marks[0].from, marks[0].to));
-            out.push(Decoration.mark({ class: "cm-link-text" }).range(marks[0].to, marks[1].from));
+            const url = node.node.getChild("URL");
+            const title = url ? `${doc.sliceString(url.from, url.to)}\nCtrl+click to open` : undefined;
+            out.push(
+              Decoration.mark({ class: "cm-link-text", attributes: title ? { title } : undefined }).range(
+                marks[0].to,
+                marks[1].from,
+              ),
+            );
             const end = marks[marks.length - 1].to;
             if (end > marks[1].from) out.push(hide.range(marks[1].from, end));
             return false;

@@ -4,12 +4,15 @@
   import { listen } from "@tauri-apps/api/event";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { open as openDialog, ask } from "@tauri-apps/plugin-dialog";
+  import { openUrl } from "@tauri-apps/plugin-opener";
   import { api, findNode, nameOf, parentOf, remapId, type TreeNode } from "../lib/api";
   import type { TreeCtx } from "../lib/tree";
   import Tree from "../lib/Tree.svelte";
   import Editor from "../lib/Editor.svelte";
   import Search from "../lib/Search.svelte";
   import { indexNote, parseQuery, type Indexed } from "../lib/search";
+  import { noteIdForLink } from "../lib/links";
+  import { isExternal } from "../lib/images";
 
   const SAVE_DELAY = 400;
 
@@ -137,6 +140,20 @@
     } catch (e) {
       showError(e);
     }
+  }
+
+  /** Ctrl+click on a link: web links in the browser, note links here. */
+  async function openLink(href: string) {
+    const target = href.trim().replace(/^<(.*)>$/, "$1");
+    if (isExternal(target)) {
+      if (!/^(https?|mailto|tel):/i.test(target)) return showError(`Can't open ${target}`);
+      return openUrl(target).catch(showError);
+    }
+    // The open note's folder, relative to the notes folder.
+    const dir = noteDir && workspace && noteDir.startsWith(workspace) ? noteDir.slice(workspace.length + 1) : "";
+    const id = noteIdForLink(dir, target);
+    if (id !== null && findNode(tree, id)) await openNote(id);
+    else showError(`No note at ${target}`);
   }
 
   function closeNote() {
@@ -442,7 +459,7 @@
     {/if}
     <main>
       <div class={["editor-wrap", { hidden: currentId === null }]}>
-        <Editor bind:this={editor} onchange={onEditorChange} onimage={saveImage} />
+        <Editor bind:this={editor} onchange={onEditorChange} onimage={saveImage} onlink={openLink} />
       </div>
       {#if currentId === null}
         <div class="placeholder">Select a note, or press Ctrl+N to create one.</div>

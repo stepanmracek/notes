@@ -67,6 +67,7 @@ While it has text, the results replace the tree; Esc clears it.
 | Ctrl+\\    | Toggle sidebar                      |
 | Tab        | Indent (e.g. nested list)           |
 | Enter      | Continues lists and checklists      |
+| Ctrl+click | Open a link: web links in the browser, links to notes (`[x](Other.md)`, relative to the note or `/` for the notes folder) in the app |
 
 In the tree: double-click to rename, right-click for a menu, `+` on hover to add a
 child, drag a note onto another to move it inside, or onto empty space to move it

@@ -15,9 +15,19 @@
   import { mathBlocks } from "./math";
   import { mathSyntax } from "./mathSyntax";
   import { blockNavigation } from "./blockNav";
+  import { linkClicks } from "./links";
   import { searchHighlight, setCurrentMatch, setSearchTerms } from "./searchHighlight";
 
-  let { onchange, onimage }: { onchange: (text: string) => void; onimage: SaveImage } = $props();
+  let {
+    onchange,
+    onimage,
+    onlink,
+  }: {
+    onchange: (text: string) => void;
+    onimage: SaveImage;
+    /** Ctrl+click on a link; gets its target as written. */
+    onlink: (href: string) => void;
+  } = $props();
 
   const External = Annotation.define<boolean>();
   const baseConf = new Compartment();
@@ -47,6 +57,7 @@
         blockNavigation,
         searchHighlight,
         imageInput((data, name) => onimage(data, name)),
+        linkClicks((href) => onlink(href)),
         editorTheme,
         placeholder("Start writing…"),
         keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
