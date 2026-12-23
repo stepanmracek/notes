@@ -148,6 +148,31 @@ export const editorTheme = EditorView.theme({
     background: "var(--code-bg)",
   },
 
+  // tables
+  ".cm-table": {
+    overflowX: "auto",
+    margin: "0.4em 0",
+    cursor: "text",
+  },
+  ".cm-table table": {
+    borderCollapse: "collapse",
+    fontSize: "0.95em",
+    lineHeight: "1.5",
+  },
+  ".cm-table th, .cm-table td": {
+    border: "1px solid var(--border-strong)",
+    padding: "4px 12px",
+    textAlign: "left",
+    verticalAlign: "top",
+  },
+  ".cm-table th": { fontWeight: "650", background: "var(--code-bg)" },
+  ".cm-table tbody tr:hover": { background: "var(--hover)" },
+  ".cm-table-src": {
+    fontFamily: "var(--mono)",
+    fontVariantLigatures: "none",
+    fontSize: "0.88em",
+  },
+
   // links and rules
   ".cm-link-text": { color: "var(--accent)", textDecoration: "underline", textUnderlineOffset: "2px" },
   ".cm-hr": {

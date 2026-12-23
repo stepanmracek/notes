@@ -3,7 +3,8 @@
 // Block-level replacements must come from a state field, not a view plugin.
 
 import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
-import { type EditorState, type Range, StateEffect, StateField } from "@codemirror/state";
+import { type EditorState, type Range, StateField } from "@codemirror/state";
+import { focusField, focusTracking } from "./editorFocus";
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 
 type MermaidApi = typeof import("mermaid").default;
@@ -89,16 +90,6 @@ class MermaidWidget extends WidgetType {
   }
 }
 
-// Whether the editor has focus: unfocused, every diagram is rendered.
-const setFocus = StateEffect.define<boolean>();
-const focusField = StateField.define<boolean>({
-  create: () => false,
-  update(v, tr) {
-    for (const e of tr.effects) if (e.is(setFocus)) v = e.value;
-    return v;
-  },
-});
-
 function build(state: EditorState): DecorationSet {
   const tree = ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state);
   const doc = state.doc;
@@ -133,8 +124,4 @@ const mermaidField = StateField.define<DecorationSet>({
   provide: (f) => EditorView.decorations.from(f),
 });
 
-export const mermaidDiagrams = [
-  focusField,
-  mermaidField,
-  EditorView.focusChangeEffect.of((_state, focusing) => setFocus.of(focusing)),
-];
+export const mermaidDiagrams = [focusTracking, mermaidField];

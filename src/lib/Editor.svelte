@@ -10,6 +10,7 @@
   import { livePreview } from "./livePreview";
   import { imageBase, imageInput, type ImageBase, type SaveImage } from "./images";
   import { mermaidDiagrams } from "./mermaid";
+  import { markdownTables } from "./tables";
 
   let { onchange, onimage }: { onchange: (text: string) => void; onimage: SaveImage } = $props();
 
@@ -34,6 +35,7 @@
         baseConf.of(base ? imageBase.of(base) : []),
         livePreview,
         mermaidDiagrams,
+        markdownTables,
         imageInput((data, name) => onimage(data, name)),
         editorTheme,
         placeholder("Start writing…"),

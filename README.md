@@ -36,6 +36,8 @@ When its last child is deleted or moved away, it turns back into `Name.md`.
   loaded.
 - ` ```mermaid ` code blocks are rendered as diagrams. Click a diagram (or move the
   cursor into it) to edit its code.
+- Tables (GFM `| a | b |` syntax, with `:--:` alignment) are rendered as tables.
+  Click a cell to edit the table's source at that cell.
 
 ## Keys
 
@@ -56,5 +58,6 @@ to the top level. Click the folder name at the top to open a different folder.
 - `src-tauri/src/notes.rs`: tree ↔ filesystem mapping (with unit tests)
 - `src-tauri/src/lib.rs`: Tauri commands, config (last folder), file watcher
 - `src/lib/livePreview.ts`: the live-preview rendering in the editor
-- `src/lib/images.ts`, `src/lib/mermaid.ts`: images (display, paste, drop) and diagrams
+- `src/lib/images.ts`, `src/lib/mermaid.ts`, `src/lib/tables.ts`: images (display,
+  paste, drop), diagrams and tables
 - `src/routes/+page.svelte`: app state, autosave, tree actions
