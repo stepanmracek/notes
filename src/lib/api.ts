@@ -6,11 +6,18 @@ export interface TreeNode {
   children: TreeNode[];
 }
 
+export interface NoteText {
+  id: string;
+  text: string;
+}
+
 export const api = {
   getWorkspace: () => invoke<string | null>("get_workspace"),
   setWorkspace: (path: string) => invoke<void>("set_workspace", { path }),
   listTree: () => invoke<TreeNode[]>("list_tree"),
   readNote: (id: string) => invoke<string>("read_note", { id }),
+  /** Every note with its text, for full-text search. */
+  readAllNotes: () => invoke<NoteText[]>("read_all_notes"),
   writeNote: (id: string, content: string) => invoke<void>("write_note", { id, content }),
   createNote: (parent: string, name: string) => invoke<string>("create_note", { parent, name }),
   renameNote: (id: string, name: string) => invoke<string>("rename_note", { id, name }),

@@ -1,6 +1,7 @@
 <script lang="ts">
   import TreeItem from "./TreeItem.svelte";
   import NameInput from "./NameInput.svelte";
+  import type { Snippet } from "svelte";
   import type { TreeNode } from "./api";
   import { canDrop, type TreeCtx } from "./tree";
 
@@ -9,7 +10,18 @@
     ctx,
     workspace,
     onchangeworkspace,
-  }: { nodes: TreeNode[]; ctx: TreeCtx; workspace: string; onchangeworkspace: () => void } = $props();
+    search,
+    searching = false,
+  }: {
+    nodes: TreeNode[];
+    ctx: TreeCtx;
+    workspace: string;
+    onchangeworkspace: () => void;
+    /** Rendered below the header (the search box and its results). */
+    search?: Snippet;
+    /** Hide the tree while search results are shown. */
+    searching?: boolean;
+  } = $props();
 
   const wsName = $derived(workspace.split(/[\\/]/).filter(Boolean).pop() ?? workspace);
   const addingRoot = $derived(ctx.editing?.kind === "new" && ctx.editing.parent === "");
@@ -22,7 +34,9 @@
     </button>
     <button class="icon" title="New note (Ctrl+N)" onclick={() => ctx.startNew("")}>+</button>
   </header>
+  {@render search?.()}
   <div
+    hidden={searching}
     class={["list", { drop: ctx.dropTarget === "" }]}
     role="tree"
     tabindex="-1"
@@ -106,6 +120,9 @@
     overflow-y: auto;
     padding: 0 6px 24px;
     outline: none;
+  }
+  .list[hidden] {
+    display: none;
   }
   .list.drop {
     box-shadow: inset 0 0 0 2px var(--accent);

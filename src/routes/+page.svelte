@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { listen } from "@tauri-apps/api/event";
   import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -8,6 +8,8 @@
   import type { TreeCtx } from "../lib/tree";
   import Tree from "../lib/Tree.svelte";
   import Editor from "../lib/Editor.svelte";
+  import Search from "../lib/Search.svelte";
+  import { indexNote, parseQuery, type Indexed } from "../lib/search";
 
   const SAVE_DELAY = 400;
 
@@ -19,6 +21,8 @@
   let menu = $state<{ x: number; y: number; id: string } | null>(null);
   let sidebarWidth = $state(Number(localStorage.getItem("notes.sidebarWidth")) || 260);
   let sidebarHidden = $state(false);
+  let query = $state("");
+  let searchBox = $state<Search>();
 
   // Autosave bookkeeping
   let currentText = "";
@@ -56,6 +60,7 @@
     if (currentId === null) return;
     currentText = text;
     dirty = true;
+    searchBox?.refresh(400);
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flush, SAVE_DELAY);
   }
@@ -155,6 +160,8 @@
   /** Called when files change on disk (by us or by someone else). */
   async function syncFromDisk() {
     await saving;
+    allNotes = null;
+    searchBox?.refresh();
     await reloadTree();
     const id = currentId;
     if (id === null) return;
@@ -192,6 +199,8 @@
 
   async function loadWorkspace(ws: string) {
     workspace = ws;
+    allNotes = null;
+    query = "";
     closeNote();
     ctx.expanded.clear();
     try {
@@ -215,6 +224,39 @@
       showError(e);
     }
   }
+
+  // ------------------------------------------------------------ search
+
+  let allNotes: Indexed[] | null = null; // from disk; dropped when files change
+  let openIndexed: Indexed | null = null; // the open note's unsaved text
+
+  async function notesToSearch(): Promise<Indexed[]> {
+    if (!allNotes) {
+      await saving;
+      allNotes = (await api.readAllNotes()).map((n) => indexNote(n.id, n.text));
+    }
+    const id = currentId;
+    if (id === null) return allNotes;
+    if (openIndexed?.id !== id || openIndexed.text !== currentText) openIndexed = indexNote(id, currentText);
+    const open = openIndexed;
+    return allNotes.map((n) => (n.id === id ? open : n));
+  }
+
+  async function revealMatch(id: string, from: number, to: number) {
+    await openNote(id);
+    if (currentId === id) editor?.reveal(from, to);
+  }
+
+  async function startSearch() {
+    sidebarHidden = false;
+    await tick();
+    searchBox?.focus();
+  }
+
+  // Highlight the search in the open note while it's active.
+  $effect(() => {
+    editor?.setSearch(parseQuery(query));
+  });
 
   // ------------------------------------------------------------ tree actions
 
@@ -311,7 +353,10 @@
   function onKey(e: KeyboardEvent) {
     const mod = e.ctrlKey || e.metaKey;
     if (!workspace) return;
-    if (mod && e.key.toLowerCase() === "n") {
+    if (mod && e.shiftKey && e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      startSearch();
+    } else if (mod && e.key.toLowerCase() === "n") {
       e.preventDefault();
       sidebarHidden = false;
       ctx.startNew(currentId !== null ? parentOf(currentId) : "");
@@ -381,7 +426,17 @@
   <div class="app" style:grid-template-columns={sidebarHidden ? "1fr" : `${sidebarWidth}px auto 1fr`}>
     {#if !sidebarHidden}
       <div class="side">
-        <Tree nodes={tree} {ctx} {workspace} onchangeworkspace={chooseWorkspace} />
+        <Tree nodes={tree} {ctx} {workspace} onchangeworkspace={chooseWorkspace} searching={query.trim() !== ""}>
+          {#snippet search()}
+            <Search
+              bind:this={searchBox}
+              bind:query
+              getNotes={notesToSearch}
+              onreveal={revealMatch}
+              onexit={() => editor?.focus()}
+            />
+          {/snippet}
+        </Tree>
       </div>
       <div class="resizer" role="separator" onpointerdown={startResize}></div>
     {/if}
@@ -424,6 +479,9 @@
     --selected: rgba(0, 0, 0, 0.075);
     --accent: #3b6fd8;
     --selection: rgba(59, 111, 216, 0.2);
+    --search-hit: rgba(255, 196, 0, 0.35);
+    --search-current: rgba(255, 150, 0, 0.55);
+    --search-current-border: rgba(214, 120, 0, 0.9);
     --code-bg: rgba(0, 0, 0, 0.045); /* translucent: the selection is drawn behind the text */
     --c-keyword: #a626a4;
     --c-string: #50a14f;
@@ -448,6 +506,9 @@
       --selected: rgba(255, 255, 255, 0.09);
       --accent: #7aa2f7;
       --selection: rgba(122, 162, 247, 0.25);
+      --search-hit: rgba(255, 196, 0, 0.28);
+      --search-current: rgba(255, 150, 0, 0.5);
+      --search-current-border: rgba(255, 170, 60, 0.9);
       --code-bg: rgba(255, 255, 255, 0.04);
       --c-keyword: #c678dd;
       --c-string: #98c379;

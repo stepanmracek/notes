@@ -185,6 +185,28 @@ pub fn read(root: &Path, id: &str) -> Res<String> {
     }
 }
 
+#[derive(Serialize, Debug)]
+pub struct NoteText {
+    pub id: String,
+    pub text: String,
+}
+
+/// Every note in the tree with its text, for full-text search.
+/// Notes that cannot be read (e.g. removed meanwhile) are skipped.
+pub fn read_all(root: &Path) -> Res<Vec<NoteText>> {
+    fn walk(root: &Path, nodes: &[Node], out: &mut Vec<NoteText>) {
+        for n in nodes {
+            if let Ok(text) = read(root, &n.id) {
+                out.push(NoteText { id: n.id.clone(), text });
+            }
+            walk(root, &n.children, out);
+        }
+    }
+    let mut out = Vec::new();
+    walk(root, &list(root)?, &mut out);
+    Ok(out)
+}
+
 pub fn write(root: &Path, id: &str, content: &str) -> Res<()> {
     let path = match kind(root, id)? {
         Kind::Folder(d) => d.join(INDEX),
@@ -499,6 +521,26 @@ mod tests {
         assert!(r.join("A/index.md").is_file());
         assert_eq!(ids(&list(&r).unwrap()), vec!["A", "B"]);
 
+        fs::remove_dir_all(&r).unwrap();
+    }
+
+    #[test]
+    fn read_all_notes() {
+        let r = tmp();
+        let a = create(&r, "", "A").unwrap();
+        write(&r, &a, "alpha").unwrap();
+        let b = create(&r, &a, "B").unwrap();
+        write(&r, &b, "beta").unwrap();
+        create(&r, "", "C").unwrap(); // empty
+        let all: Vec<(String, String)> = read_all(&r).unwrap().into_iter().map(|n| (n.id, n.text)).collect();
+        assert_eq!(
+            all,
+            vec![
+                ("A".into(), "alpha".into()),
+                ("A/B".into(), "beta".into()),
+                ("C".into(), "".into())
+            ]
+        );
         fs::remove_dir_all(&r).unwrap();
     }
 }

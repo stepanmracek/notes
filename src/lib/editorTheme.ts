@@ -184,6 +184,16 @@ export const editorTheme = EditorView.theme({
   ".cm-toc-link": { color: "var(--accent)", cursor: "pointer" },
   ".cm-toc-link:hover": { textDecoration: "underline", textUnderlineOffset: "2px" },
 
+  // search matches
+  ".cm-search-hit": {
+    background: "var(--search-hit)",
+    borderRadius: "2px",
+  },
+  ".cm-search-current": {
+    background: "var(--search-current)",
+    outline: "1px solid var(--search-current-border)",
+  },
+
   // links and rules
   ".cm-link-text": { color: "var(--accent)", textDecoration: "underline", textUnderlineOffset: "2px" },
   ".cm-hr": {

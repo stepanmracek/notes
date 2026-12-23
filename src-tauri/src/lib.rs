@@ -1,6 +1,6 @@
 mod notes;
 
-use notes::{Node, Res};
+use notes::{Node, NoteText, Res};
 use notify_debouncer_mini::{
     new_debouncer, notify::RecursiveMode, DebounceEventResult, DebouncedEventBatch, Debouncer,
 };
@@ -111,6 +111,11 @@ fn read_note(state: State<Shared>, id: String) -> Res<String> {
 }
 
 #[tauri::command]
+fn read_all_notes(state: State<Shared>) -> Res<Vec<NoteText>> {
+    notes::read_all(&root(&state)?)
+}
+
+#[tauri::command]
 fn write_note(state: State<Shared>, id: String, content: String) -> Res<()> {
     notes::write(&root(&state)?, &id, &content)
 }
@@ -179,6 +184,7 @@ pub fn run() {
             set_workspace,
             list_tree,
             read_note,
+            read_all_notes,
             write_note,
             create_note,
             rename_note,

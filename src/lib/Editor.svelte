@@ -12,6 +12,7 @@
   import { mermaidDiagrams } from "./mermaid";
   import { markdownTables } from "./tables";
   import { tableOfContents } from "./toc";
+  import { searchHighlight, setCurrentMatch, setSearchTerms } from "./searchHighlight";
 
   let { onchange, onimage }: { onchange: (text: string) => void; onimage: SaveImage } = $props();
 
@@ -19,6 +20,7 @@
   const baseConf = new Compartment();
   let host: HTMLDivElement;
   let view: EditorView | undefined;
+  let searchTerms: string[] = [];
 
   function makeState(text: string, base: ImageBase | null): EditorState {
     return EditorState.create({
@@ -38,6 +40,7 @@
         mermaidDiagrams,
         markdownTables,
         tableOfContents,
+        searchHighlight,
         imageInput((data, name) => onimage(data, name)),
         editorTheme,
         placeholder("Start writing…"),
@@ -61,7 +64,25 @@
   /** Show a different note (fresh undo history). */
   export function load(text: string, base: ImageBase | null) {
     view?.setState(makeState(text, base));
+    if (searchTerms.length) view?.dispatch({ effects: setSearchTerms.of(searchTerms) });
     view?.scrollDOM.scrollTo({ top: 0 });
+  }
+
+  /** Highlight these (folded) search terms; [] to stop. */
+  export function setSearch(terms: string[]) {
+    searchTerms = terms;
+    view?.dispatch({ effects: setSearchTerms.of(terms) });
+  }
+
+  /** Select [from, to) and scroll it to the middle, without taking focus. */
+  export function reveal(from: number, to: number) {
+    if (!view) return;
+    const len = view.state.doc.length;
+    [from, to] = [Math.min(from, len), Math.min(to, len)];
+    view.dispatch({
+      selection: { anchor: from, head: to },
+      effects: [setCurrentMatch.of({ from, to }), EditorView.scrollIntoView(from, { y: "center" })],
+    });
   }
 
   /** The note's folder changed (renamed, moved, or turned into a folder). */

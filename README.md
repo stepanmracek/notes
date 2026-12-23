@@ -41,11 +41,24 @@ When its last child is deleted or moved away, it turns back into `Name.md`.
 - A line with just `[TOC]` shows a table of contents of the note's headings.
   Click a heading to jump to it.
 
+## Search
+
+The box at the top of the sidebar (Ctrl+Shift+F) searches note titles and text.
+While it has text, the results replace the tree; Esc clears it.
+
+- Every word must appear, in any order. `"quoted words"` must appear together.
+- Case and accents are ignored (`cesky` finds `Česky`), and words match from the
+  start of a word (`rent` finds `rental`, not `parent`).
+- Title matches rank first. Each note shows up to three matching lines.
+- ↑/↓ go through the results and open them, Enter opens the selected one. Matches
+  are highlighted in the open note while the search is active.
+
 ## Keys
 
 | Key        | Action                              |
 | ---------- | ----------------------------------- |
 | Ctrl+N     | New note next to the current one    |
+| Ctrl+Shift+F | Search notes                      |
 | F2         | Rename current note                 |
 | Ctrl+\\    | Toggle sidebar                      |
 | Tab        | Indent (e.g. nested list)           |
@@ -62,4 +75,5 @@ to the top level. Click the folder name at the top to open a different folder.
 - `src/lib/livePreview.ts`: the live-preview rendering in the editor
 - `src/lib/images.ts`, `src/lib/mermaid.ts`, `src/lib/tables.ts`,
   `src/lib/toc.ts`: images (display, paste, drop), diagrams, tables and `[TOC]`
+- `src/lib/search.ts`, `src/lib/Search.svelte`: full-text search (matching, results)
 - `src/routes/+page.svelte`: app state, autosave, tree actions
