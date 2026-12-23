@@ -30,7 +30,14 @@
 <aside class="tree">
   <header>
     <button class="ws" title="{workspace}&#10;Click to open another folder" onclick={onchangeworkspace}>
-      {wsName}
+      <svg class="folder closed" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M1.75 4.25v8a1 1 0 0 0 1 1h10.5a1 1 0 0 0 1-1v-6.5a1 1 0 0 0-1-1H8L6.5 3.25H2.75a1 1 0 0 0-1 1Z" />
+      </svg>
+      <svg class="folder open" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M1.75 12.25v-8a1 1 0 0 1 1-1H6.5L8 4.75h4.25a1 1 0 0 1 1 1v1.5" />
+        <path d="M1.75 12.25 3.6 7.9a1 1 0 0 1 .92-.6h9.73a.75.75 0 0 1 .69 1.04l-1.6 3.84a1 1 0 0 1-.92.62H2.75a1 1 0 0 1-1-1Z" />
+      </svg>
+      <span class="ws-name">{wsName}</span>
     </button>
     <button class="icon" title="New note (Ctrl+N)" onclick={() => ctx.startNew("")}>+</button>
   </header>
@@ -86,6 +93,9 @@
   .ws {
     flex: 1;
     min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
     text-align: left;
     font: inherit;
     font-weight: 600;
@@ -98,6 +108,28 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .ws-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .folder {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .folder.open,
+  .ws:hover .folder.closed {
+    display: none;
+  }
+  .ws:hover .folder.open {
+    display: block;
+    stroke: var(--accent);
   }
   .ws:hover,
   .icon:hover {
