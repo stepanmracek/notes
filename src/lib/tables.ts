@@ -7,11 +7,8 @@ import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { type EditorState, type Range, StateField } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import { focusField, focusTracking } from "./editorFocus";
+import { type Inline, inline, inlineDOM, type SyntaxNode } from "./inline";
 
-/** A lezer syntax node (avoids a direct @lezer/common dependency). */
-type SyntaxNode = ReturnType<ReturnType<typeof syntaxTree>["resolveInner"]>;
-
-type Inline = string | { tag: string; cls?: string; children: Inline[] };
 type Align = "left" | "center" | "right" | "";
 interface Cell {
   /** Offset of the cell's source (its end) from the table's first line start. */
@@ -22,53 +19,6 @@ interface TableData {
   align: Align[];
   header: Cell[];
   rows: Cell[][];
-}
-
-const SKIP = new Set([
-  "EmphasisMark",
-  "StrikethroughMark",
-  "CodeMark",
-  "LinkMark",
-  "URL",
-  "LinkTitle",
-  "LinkLabel",
-]);
-const TAGS: Record<string, { tag: string; cls?: string }> = {
-  Emphasis: { tag: "em" },
-  StrongEmphasis: { tag: "strong" },
-  Strikethrough: { tag: "s" },
-  InlineCode: { tag: "code", cls: "cm-inline-code" },
-  Link: { tag: "span", cls: "cm-link-text" },
-  Image: { tag: "span" },
-};
-
-/** Inline markdown in [from, to) of `node` → a small tree for the DOM. */
-function inline(state: EditorState, node: SyntaxNode, from: number, to: number): Inline[] {
-  const out: Inline[] = [];
-  let pos = from;
-  const text = (a: number, b: number) => {
-    if (b > a) out.push(state.doc.sliceString(a, b));
-  };
-  let marks = 0;
-  for (let c = node.firstChild; c && c.from < to; c = c.nextSibling) {
-    text(pos, c.from);
-    pos = c.to;
-    if (c.name === "LinkMark" && (node.name === "Link" || node.name === "Image")) {
-      // [text](url): only the text between the first two marks is shown
-      if (++marks === 2) break;
-      continue;
-    }
-    if (SKIP.has(c.name)) continue;
-    if (c.name === "Escape") {
-      out.push(state.doc.sliceString(c.from + 1, c.to));
-      continue;
-    }
-    const t = TAGS[c.name];
-    if (t) out.push({ ...t, children: inline(state, c, c.from, c.to) });
-    else text(c.from, c.to);
-  }
-  if (marks < 2) text(pos, to);
-  return out;
 }
 
 /** A row's cells: delimiters split it, and empty cells have no TableCell node. */
@@ -124,18 +74,6 @@ function parseTable(state: EditorState, table: SyntaxNode, base: number): TableD
   return { align, header, rows };
 }
 
-function toDOM(items: Inline[], parent: HTMLElement) {
-  for (const it of items) {
-    if (typeof it === "string") parent.append(it);
-    else {
-      const el = document.createElement(it.tag);
-      if (it.cls) el.className = it.cls;
-      toDOM(it.children, el);
-      parent.append(el);
-    }
-  }
-}
-
 class TableWidget extends WidgetType {
   constructor(
     readonly source: string,
@@ -160,7 +98,7 @@ class TableWidget extends WidgetType {
         const a = this.data.align[i];
         if (a) el.style.textAlign = a;
         el.dataset.offset = String(c.offset);
-        toDOM(c.content, el);
+        inlineDOM(c.content, el);
         tr.append(el);
       });
       return tr;

@@ -11,6 +11,7 @@
   import { imageBase, imageInput, type ImageBase, type SaveImage } from "./images";
   import { mermaidDiagrams } from "./mermaid";
   import { markdownTables } from "./tables";
+  import { tableOfContents } from "./toc";
 
   let { onchange, onimage }: { onchange: (text: string) => void; onimage: SaveImage } = $props();
 
@@ -36,6 +37,7 @@
         livePreview,
         mermaidDiagrams,
         markdownTables,
+        tableOfContents,
         imageInput((data, name) => onimage(data, name)),
         editorTheme,
         placeholder("Start writing…"),
